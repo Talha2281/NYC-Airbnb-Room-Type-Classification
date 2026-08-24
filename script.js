@@ -103,7 +103,7 @@ form.addEventListener('submit', async (e)=>{
     neighbourhood: neighbourhoodInput.value.trim() || (neighbourhoodsByBorough[state.neighbourhood_group][0])
   };
 
-  const apiUrl = document.getElementById('api-url').value.trim();
+  const apiUrl = 'https://nyc-airbnb-room-type-classification-rsit.onrender.com/predict';
   const classOrderRaw = document.getElementById('class-order').value.trim();
   const classLabels = classOrderRaw.split(',').map(s => s.trim()).filter(Boolean);
 
