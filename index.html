@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Site Plan — Listing Room-Type Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow"><span class="tag">NYC · v1</span> Site Plan Estimator</div>
+    <h1>What kind of stay does <span>this listing</span> offer?</h1>
+    <p class="hero-sub">
+      Drop in a listing's coordinates, price, and track record — the model reads the site plan
+      and predicts whether it's an entire place, a private room, or something shared.
+    </p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ============ FORM ============ -->
+    <form class="card" id="predict-form" novalidate>
+
+      <section class="group">
+        <div class="group-head">
+          <span class="group-num">01</span>
+          <span class="group-title">Location</span>
+        </div>
+        <div class="field-grid">
+          <div class="field full">
+            <label class="field-label">Borough</label>
+            <div class="segmented" data-group="neighbourhood_group">
+              <div class="seg-btn active" data-value="Manhattan">Manhattan</div>
+              <div class="seg-btn" data-value="Brooklyn">Brooklyn</div>
+              <div class="seg-btn" data-value="Queens">Queens</div>
+              <div class="seg-btn" data-value="Bronx">Bronx</div>
+              <div class="seg-btn" data-value="Staten Island">Staten Island</div>
+            </div>
+          </div>
+          <div class="field full">
+            <label class="field-label" for="neighbourhood">Neighbourhood</label>
+            <input type="text" id="neighbourhood" list="neighbourhood-list" placeholder="e.g. Williamsburg" autocomplete="off"/>
+            <datalist id="neighbourhood-list"></datalist>
+          </div>
+          <div class="field">
+            <label class="field-label" for="lat">Latitude <span class="unit">deg</span></label>
+            <input type="number" id="lat" step="0.0001" min="-90" max="90" value="40.7128" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="lng">Longitude <span class="unit">deg</span></label>
+            <input type="number" id="lng" step="0.0001" min="-180" max="180" value="-73.9500" />
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head">
+          <span class="group-num">02</span>
+          <span class="group-title">Listing basics</span>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="price">Price / night <span class="unit">USD</span></label>
+            <input type="number" id="price" min="1" step="1" value="150" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="min-nights">Minimum nights</label>
+            <input type="number" id="min-nights" min="1" max="365" step="1" value="2" />
+          </div>
+          <div class="field full">
+            <label class="field-label" for="availability">Available days / 365 <span class="unit" id="availability-val">180</span></label>
+            <input type="range" id="availability" min="0" max="365" step="1" value="180" />
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head">
+          <span class="group-num">03</span>
+          <span class="group-title">Track record</span>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="num-reviews">Total reviews</label>
+            <input type="number" id="num-reviews" min="0" step="1" value="25" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="reviews-month">Reviews / month</label>
+            <input type="number" id="reviews-month" min="0" step="0.1" value="1.2" />
+          </div>
+          <div class="field full">
+            <label class="field-label" for="host-listings">Host's total listings</label>
+            <input type="number" id="host-listings" min="0" step="1" value="1" />
+            <div class="hint">How many listings this host manages across the city.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="submit-row">
+        <button type="submit" class="submit" id="submit-btn">
+          <span id="submit-label">Predict room type</span>
+        </button>
+        <span class="error-msg" id="error-msg">Couldn't reach the model — check the API URL below.</span>
+      </div>
+
+      <div class="config-row">
+        <div class="api-config">
+          API endpoint: <input type="text" id="api-url" value="http://127.0.0.1:8000/predict" spellcheck="false" />
+        </div>
+        <div class="api-config">
+          Class order: <input type="text" id="class-order" value="Entire home/apt, Private room, Shared room" spellcheck="false" />
+        </div>
+        <div class="hint">Class order must match your model's <code>classes_</code> — alphabetical by default in scikit-learn.</div>
+      </div>
+    </form>
+
+    <!-- ============ SIDE PANEL ============ -->
+    <div class="panel-side">
+
+      <div class="plan-card">
+        <div class="plan-title">Site plan</div>
+        <div class="plan-caption" id="plan-caption">40.7128°N, -73.9500°W</div>
+        <svg class="site-svg" viewBox="0 0 260 230">
+          <!-- rough stylized borough blobs, not to scale -->
+          <path class="borough-shape" d="M60 20 L150 15 L165 55 L120 70 L55 60 Z"/>
+          <text class="borough-label" x="88" y="42">BRONX</text>
+
+          <path class="borough-shape" d="M105 68 L128 66 L132 165 L108 170 Z"/>
+          <text class="borough-label" x="82" y="120" transform="rotate(-90 82 120)">MANHATTAN</text>
+
+          <path class="borough-shape" d="M135 68 L235 80 L225 150 L138 165 Z"/>
+          <text class="borough-label" x="165" y="112">QUEENS</text>
+
+          <path class="borough-shape" d="M112 172 L200 168 L190 210 L100 205 Z"/>
+          <text class="borough-label" x="128" y="192">BROOKLYN</text>
+
+          <path class="borough-shape" d="M35 190 L85 185 L88 215 L38 218 Z"/>
+          <text class="borough-label" x="35" y="203" font-size="6.5">STATEN IS.</text>
+
+          <g id="pin" transform="translate(120,116)">
+            <circle r="12" fill="var(--coral)" opacity="0.18"/>
+            <circle r="5" fill="var(--coral)" stroke="var(--blue-deep)" stroke-width="1.5"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="result-card">
+        <div class="result-title">Prediction</div>
+        <div class="result-empty" id="result-empty">Fill in the listing details and run the model to see a predicted room type here.</div>
+
+        <div class="prediction-headline" id="prediction-headline">
+          <div class="type-name" id="type-name">—</div>
+        </div>
+
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div class="disclaimer">
+        <b>Estimate only.</b> Predictions come from a model trained on historical listing data and can be wrong,
+        especially for unusual coordinates or new neighbourhoods. Treat this as a starting point, not a guarantee.
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>Site Plan Estimator — FastAPI + scikit-learn</span>
+    <span>Built for the room-type classifier pipeline</span>
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
